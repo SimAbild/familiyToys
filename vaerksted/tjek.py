@@ -4,6 +4,7 @@
   python3 vaerksted/tjek.py film <fil.json> <navn> [navn ...]    -> film.png ved siden af filen
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,7 +40,7 @@ def tjek_film(side, fil, navne):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"))
         side = browser.new_page(viewport={"width": 1600, "height": 1200})
         side.goto(SIDE)
         try:
