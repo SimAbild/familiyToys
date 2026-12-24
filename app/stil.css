@@ -1,0 +1,33 @@
+:root{color-scheme:light dark;--bg:light-dark(#86C95F,#1D4527);--ink:light-dark(#17300F,#EDF8E4);--felt:light-dark(#FFFFFF,#10301A);--knap:light-dark(#35190F,#FBF5EA);--knapink:light-dark(#FFFFFF,#35190F);--nu:light-dark(#FFE27A,#A85B32);--fejl:light-dark(#8A1C12,#FFC9BE)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:860px;margin:auto}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2{line-height:1.05;margin:0}h1{font-size:28px}h2{font-size:26px}section{padding:14px 16px 18px}p{margin:6px 0}
+.stor{min-height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--knap);color:var(--knapink);font-weight:700;font-size:18px}.stor:disabled{opacity:.6;cursor:default}.bred{width:100%}
+.fejl{color:var(--fejl);font-weight:700}
+
+#scene{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#7CCBEF}
+.styring{display:flex;gap:12px;align-items:center;padding:14px 16px 0}.styring .stor{min-width:112px;padding:0 16px}.styring input{flex:1;height:44px;accent-color:var(--knap)}
+.titel{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:68px;padding:6px 16px}.titel .stor{flex:none}
+
+.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:12px 0}.gitter.lille{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.kort{width:100%;border:4px solid transparent;border-radius:20px;background:var(--felt);padding:8px;font-weight:700;font-size:16px;line-height:1.15}
+.kort svg{display:block;width:100%;height:auto;margin-bottom:4px;border-radius:12px}.kort[aria-pressed=true]{border-color:var(--knap);background:var(--nu)}.kort:active{transform:scale(.96)}
+#kortvalg svg{max-width:76px;margin:0 auto 4px}
+.raekke{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pille{min-height:46px;padding:4px 18px;border:3px solid var(--knap);border-radius:23px;background:none;font-weight:700}.pille[aria-pressed=true]{background:var(--knap);color:var(--knapink)}
+#historie{display:flex;gap:8px;overflow-x:auto;list-style:none;margin:12px 0;padding:4px;min-height:78px;border-radius:18px;background:color-mix(in srgb,var(--felt) 45%,transparent)}
+#historie li{flex:none}#historie button{width:68px;border:0;background:none;padding:2px;font-size:13px;font-weight:700;line-height:1.1}#historie svg{display:block;width:52px;margin:auto}#historie .tom{align-self:center;padding:0 12px}
+
+#ide,#navn,#kode{display:block;width:100%;margin:8px 0 12px;padding:12px 14px;border:3px solid var(--knap);border-radius:18px;background:var(--felt);font-size:19px}#ide{min-height:104px;resize:vertical}
+.foto{display:block;position:relative;border:4px dashed var(--knap);border-radius:20px;background:var(--felt);padding:8px;text-align:center;font-weight:700;cursor:pointer}.foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.foto:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.billede{display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden}.billede svg{width:100%;height:100%;opacity:.45}.billede img{width:100%;height:100%;object-fit:cover;display:block}.klar{border-style:solid;background:var(--nu)}
+
+#paavej{padding:0 16px}.vent{display:flex;gap:16px;align-items:center;margin:0 0 14px;padding:12px 16px;border-radius:24px;background:var(--felt)}
+.cirkel{position:relative;flex:none;width:104px}.cirkel svg{display:block;transform:rotate(-90deg)}.cirkel circle{fill:none;stroke-width:12}.spor{stroke:var(--bg)}.ring{stroke:var(--knap);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .6s linear}.cirkel b{position:absolute;inset:0;display:grid;place-content:center;font-size:24px;font-variant-numeric:tabular-nums}.vent p{margin:0}.vent p:first-child{font-weight:700;font-size:20px;line-height:1.15}
+
+#filmliste{list-style:none;margin:10px 0 24px;padding:0}#filmliste li{display:flex;gap:8px;align-items:center}#filmliste button{min-height:48px;border:0;background:none;border-radius:14px;padding:6px 14px;text-align:left}.vis{flex:1;font-size:19px}.vis[aria-current=true]{background:var(--nu)!important;font-weight:700}.slet{text-decoration:underline}
+
+@media (min-width:1000px){main{max-width:1320px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.biograf{position:sticky;top:0}#scene{border-radius:0 0 24px 24px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

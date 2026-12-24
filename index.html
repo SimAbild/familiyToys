@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><title>Legetøjsfilm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Legetøjsfilm">
+<link rel="apple-touch-icon" href="ikon.png"><link rel="icon" href="ikon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<link rel="stylesheet" href="app/stil.css"></head><body>
+<main>
+<div class="biograf">
+  <svg id="scene" viewBox="0 0 800 600" role="img" aria-label="Tegnefilm"></svg>
+  <div class="styring"><button class="stor" id="afspil">Afspil</button><input id="spole" type="range" min="0" step="0.01" value="0" aria-label="Spol i filmen"></div>
+  <div class="titel"><h1 id="filmtitel"></h1><button class="stor" id="gem" hidden>Gem filmen</button></div>
+  <div id="paavej" aria-live="polite"></div>
+</div>
+<div class="vaerktoej">
+  <section><h2>Hvem er med?</h2><div id="figurvalg" class="gitter"></div></section>
+  <section><h2>Hvor er de?</h2><div id="stedvalg" class="gitter lille"></div><div id="tidvalg" class="raekke"></div></section>
+  <section><h2>Hvad sker der?</h2><div id="hvemgoer" class="raekke" hidden></div><ol id="historie"></ol><div id="kortvalg" class="gitter lille"></div><p id="kortbesked" role="status"></p></section>
+  <section id="fortael" hidden><h2><label for="ide">Fortæl selv en historie</label></h2><p>Claude laver den om til en film. Det tager lidt tid.</p><textarea id="ide" maxlength="400" placeholder="Frede finder en skat ved vulkanen …"></textarea><button class="stor bred" id="sendfilm">Send historien</button><p id="filmbesked" role="status"></p></section>
+  <section id="nytlegetoej" hidden><h2>Tegn mit legetøj</h2><p>Stil legetøjet på et bord. Drej det, så det står som Frede på hvert billede. Kun legetøjet må være med.</p><div id="fotos" class="gitter"></div><label for="navn"><b>Hvad hedder det?</b></label><input id="navn" maxlength="16" autocomplete="off"><button class="stor bred" id="sendfigur">Send til Claude</button><p id="figurbesked" role="status"></p></section>
+  <section id="kodefelt" hidden><h2><label for="kode">Familiekode</label></h2><p>Skriv koden fra Simon for at tegne jeres eget legetøj.</p><input id="kode" autocomplete="off" autocapitalize="off"><button class="stor bred" id="brugkode">Brug koden</button><p id="kodebesked" role="status"></p></section>
+  <section><h2>Filmene</h2><ul id="filmliste"></ul></section>
+</div>
+</main>
+<script src="app/figurer.js"></script><script src="app/scene.js"></script><script src="app/motor.js"></script><script src="app/kraefter.js"></script><script src="app/manuskript.js"></script><script src="app/tegning.js"></script><script src="app/kort.js"></script><script src="app/opsaetning.js"></script><script src="app/server.js"></script><script src="app/app.js"></script>
+</body></html>
