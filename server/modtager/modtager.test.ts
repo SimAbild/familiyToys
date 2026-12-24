@@ -53,7 +53,9 @@ test("dårlige billeder, brugte navne og dagens loft afvises", async () => {
   assert.equal((await figur("Bo", new Blob(["<svg>"]))).status, 400);
   assert.equal((await figur("Frede")).status, 409);
   for (const navn of ["A", "B", "C"]) assert.equal((await figur(navn)).status, 201);
-  assert.equal((await figur("D")).status, 429);
+  const afvist = await figur("D");
+  assert.equal(afvist.status, 429);
+  assert.match(JSON.stringify(afvist), /for mange figurer.*24 timer/);
 });
 
 test("kan Claude ikke startes, får familien besked, og billederne slettes", async () => {

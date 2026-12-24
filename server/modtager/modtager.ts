@@ -86,7 +86,7 @@ export class Modtager {
   }
 
   private async kraevPlads(type: "figur" | "film") {
-    if (await this.lager.taelBestillinger(type, new Date(this.nu() - DOEGN)) >= MAKS_PR_DOEGN[type]) throw new Afvist(429, "Claude har lavet nok for i dag. Prøv igen i morgen.");
+    if (await this.lager.taelBestillinger(type, new Date(this.nu() - DOEGN)) >= MAKS_PR_DOEGN[type]) throw new Afvist(429, `Der er lavet for mange ${type === "figur" ? "figurer" : "film"} lige nu. I kan lave nye igen om højst 24 timer.`);
   }
 
   private async bestilFigur(formular: FormData) {
