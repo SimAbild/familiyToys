@@ -1,5 +1,5 @@
-// Lavet af byg.py ud fra <navn>.svg og <navn>.rig.json
-const FIGURER={
+// Tegninger og drejepunkter for de indbyggede figurer. Nye figurer fra familien lægges til, når de hentes.
+export const FIGURER={
  "Frede": {
   "noegle": "Frede",
   "om": "en rolig, rødbrun okse med meget lange horn og en hvid hjerteplet",

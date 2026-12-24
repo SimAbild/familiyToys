@@ -9,17 +9,24 @@ iPad (GitHub Pages) -> modtager (Supabase Edge Function) -> Claude (planlagt opg
 
 | Mappe | Ansvar |
 |---|---|
-| `app/figurer.js` | Frede og Hans: tegninger og drejepunkter |
-| `app/scene.js` | Steder, tider og ting |
-| `app/motor.js` | Regner ud, hvad der sker hvornår, og tegner det |
-| `app/kraefter.js` | Lava, is, lyn, spøgelse og magi |
-| `app/manuskript.js` | Renser manuskripter, uanset hvor de kommer fra |
-| `app/tegning.js` | Renser tegninger fra Claude og klargør fotos |
-| `app/kort.js` | Billedkort, der bliver til film uden AI |
-| `app/server.js` | Al snak med modtageren |
-| `app/app.js` | Skærmbilledet |
-| `server/` | Databaseskema, modtager og test |
+| `app/app.js` | Samler delene og siger, hvem der får besked om hvad |
+| `app/side/` | Skærmen: afspiller, billedkort, filmliste, formularer og snak med modtageren |
+| `app/film/` | Fra manuskript til billede: rens, plan, tilstand, kamera og lærred |
+| `app/film/handlinger.js` | Hvad figurer kan gøre. Hver handling kender selv sine regler |
+| `app/kort/` | Billedkort, der bliver til film uden AI |
+| `app/figur/` | Figurerne og rensning af tegninger fra Claude |
+| `app/kraft/` | Lava, is, lyn, spøgelse og magi |
+| `app/scene/` | Steder, tider og ting |
+| `server/modtager/` | `familieside` er familiens adgang, `arbejdsside` er Claudes, og `bestillinger` styrer forløbet |
 | `vaerksted/` | Claudes opgave, forbilleder og kontrolværktøj |
+| `test/` | Facit for film og regler, der skal være ens i app og modtager |
+
+## Her udvides der
+
+- **Ny handling:** skriv den i `app/film/handlinger.js`, og beskriv den i `vaerksted/OPGAVE.md`.
+- **Nyt sted:** `app/scene/steder.js` og `vaerksted/OPGAVE.md`.
+- **Ny kraft:** `app/kraft/kraefter.js`, `server/modtager/regler.ts`, databasens regel i `server/skema.sql` og `vaerksted/OPGAVE.md`.
+- **Nyt kort:** `app/kort/kort.js`.
 
 ## Beslutninger
 
@@ -41,6 +48,15 @@ iPad (GitHub Pages) -> modtager (Supabase Edge Function) -> Claude (planlagt opg
 ## Test
 
 ```
-node --experimental-transform-types --test server/modtager/modtager.test.ts
+node --experimental-transform-types --test test/*.test.* server/modtager/*.test.ts
 python3 vaerksted/tjek.py figur vaerksted/forbillede/hans
 ```
+
+Filmtesten sammenligner 3.872 film med `test/facit.json`. Er en ændring af filmene med vilje, så lav et nyt facit med
+`OPDATER_FACIT=1 node --test test/film.test.js`.
+
+## Overlevering
+
+- `main` er live: Siden udgives med det samme, og Claude henter `vaerksted/` derfra ved hver bestilling.
+- Modtageren udrulles for sig. Alle `.ts`-filer i `server/modtager/` undtagen test og `lager_i_hukommelsen.ts` skal med.
+- Mangler: Supabase sætter gratis projekter på pause efter cirka en uge uden brug. Der er endnu intet, der holder det vågent.
