@@ -7,42 +7,69 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 from playwright.sync_api import Error, sync_playwright
 
-VINKLER = ("forfra", "skraat", "side", "bagfra")
-SIDE = (Path(__file__).parent / "tjek.html").resolve().as_uri()
+REPO = Path(__file__).resolve().parent.parent
+# Browseren vil ikke hente moduler direkte fra disken, så filerne gives til den under en adresse, der ikke findes.
+ADRESSE = "http://legetoejsfilm.test"
+MAKS_BILLEDER = 16
+FOER_TRINNET_SLUTTER = 0.6
+
+
+def giv_fil(rute):
+    fil = REPO / urlparse(rute.request.url).path.lstrip("/")
+    if fil.is_file():
+        rute.fulfill(path=fil)
+    else:
+        rute.fulfill(status=404)
+
+
+def aabn_vaerksted(browser):
+    side = browser.new_page(viewport={"width": 1600, "height": 1200})
+    side.route(f"{ADRESSE}/**", giv_fil)
+    side.goto(f"{ADRESSE}/vaerksted/tjek.html")
+    side.wait_for_function("window.vaerksted")
+    return side
 
 
 def tjek_figur(side, mappe):
-    kilder = {v: (mappe / f"{v}.svg").read_text() for v in VINKLER if (mappe / f"{v}.svg").exists()}
+    vinkler = side.evaluate("vaerksted.vinkler")
+    kilder = {v: (mappe / f"{v}.svg").read_text() for v in vinkler if (mappe / f"{v}.svg").exists()}
+    if not kilder:
+        sys.exit(f"AFVIST: Ingen tegninger i {mappe}")
     for vinkel, kilde in kilder.items():
-        dele = side.evaluate("([v, k]) => visTegninger({[v]: k})", [vinkel, kilde])
-        print(f"{vinkel}: ok, {len(kilde)} tegn, dele: {', '.join(dele[vinkel])}")
-        side.goto(SIDE)
-    side.evaluate("k => visTegninger(k)", kilder)
-    side.locator("#ark").screenshot(path=mappe / "ark.png")
-    print(f"Se {mappe / 'ark.png'}")
+        dele = side.evaluate("([kilde, vinkel]) => vaerksted.navnePaaDele(kilde, vinkel)", [kilde, vinkel])
+        print(f"{vinkel}: ok, {len(kilde)} tegn, dele: {', '.join(dele)}")
+    side.evaluate("kilder => vaerksted.visTegninger(kilder)", kilder)
+    gem_ark(side, mappe / "ark.png")
 
 
 def tjek_film(side, fil, navne):
-    svar = side.evaluate("([m, n]) => visFilm(m, n)", [json.loads(fil.read_text()), navne])
-    print(json.dumps({"varighed": svar["varighed"], "rent manuskript": svar["rent"]}, ensure_ascii=False))
-    billeder = []
-    for tid in svar["trin"][:16]:
-        side.evaluate("t => visTidspunkt(t)", max(0, tid - 0.6))
-        billeder.append(side.evaluate("document.getElementById('scene').outerHTML"))
-    felter = "".join(f'<div style="width:400px;height:300px;float:left">{b.replace("800\" height=\"600", "400\" height=\"300")}</div>' for b in billeder)
-    side.evaluate("h => { document.body.innerHTML = `<div id=ark style='width:1600px;overflow:hidden'>${h}</div>`; }", felter)
-    side.locator("#ark").screenshot(path=fil.with_suffix(".png"))
-    print(f"Se {fil.with_suffix('.png')}")
+    film = side.evaluate("([manuskript, navne]) => vaerksted.planlaeg(manuskript, navne)", [json.loads(fil.read_text()), navne])
+    print(json.dumps({"varighed": film["varighed"], "rent manuskript": film["manuskript"]}, ensure_ascii=False))
+    tidspunkter = [max(0, slut - FOER_TRINNET_SLUTTER) for slut in film["trinslut"][:MAKS_BILLEDER]]
+    billeder = [side.evaluate("tid => vaerksted.billedeVed(tid)", tid) for tid in tidspunkter]
+    vis_billeder(side, billeder)
+    gem_ark(side, fil.with_suffix(".png"))
+
+
+def vis_billeder(side, billeder):
+    halv = [b.replace('width="800" height="600"', 'width="400" height="300"', 1) for b in billeder]
+    felter = "".join(f'<div style="width:400px;height:300px;float:left">{b}</div>' for b in halv)
+    side.evaluate("html => { document.body.innerHTML = `<div id=ark style='width:1600px;overflow:hidden'>${html}</div>`; }", felter)
+
+
+def gem_ark(side, fil):
+    side.locator("#ark").screenshot(path=fil)
+    print(f"Se {fil}")
 
 
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"))
-        side = browser.new_page(viewport={"width": 1600, "height": 1200})
-        side.goto(SIDE)
+        side = aabn_vaerksted(browser)
         try:
             if sys.argv[1] == "figur":
                 tjek_figur(side, Path(sys.argv[2]))
