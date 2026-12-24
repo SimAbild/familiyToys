@@ -65,8 +65,9 @@ test("kan Claude ikke startes, får familien besked, og billederne slettes", asy
 
 test("en bestilling, der er gået i stå, vises som fejlet", async () => {
   let forskydning = 0;
-  const { kald, figur } = await opstil(undefined, () => Date.now() + forskydning);
+  const { kald, figur, fotos } = await opstil(undefined, () => Date.now() + forskydning);
   await figur("Bo");
   forskydning = 2 * 3_600_000;
   assert.equal(((await kald("GET", "/indhold")).data as { bestillinger: { status: string }[] }).bestillinger[0].status, "fejlet");
+  assert.equal(fotos.size, 0);
 });

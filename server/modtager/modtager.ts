@@ -69,12 +69,20 @@ export class Modtager {
   }
 
   private async indhold() {
+    await this.rydOpEfterForladte();
     const [figurer, film, aktive] = await Promise.all([this.lager.hentFigurer(), this.lager.hentFilm(), this.lager.aktiveBestillinger(new Date(this.nu() - DOEGN))]);
-    const bestillinger = aktive.map(({ id, type, navn, status, procent, trin, oprettet, opdateret }) => {
-      const gaaetIStaa = status !== "fejlet" && this.nu() - Date.parse(opdateret) > GAAET_I_STAA;
-      return { id, type, navn, status: gaaetIStaa ? "fejlet" : status, procent, trin: gaaetIStaa ? "Claude gik i stå. Prøv igen senere." : trin, oprettet };
-    });
+    const bestillinger = aktive.map(({ id, type, navn, status, procent, trin, oprettet }) => ({ id, type, navn, status, procent, trin, oprettet }));
     return { figurer: figurer.map((f) => ({ id: f.bestilling_id, navn: f.navn, om: f.om, kraft: f.kraft, kilder: f.kilder })), film: film.map((f) => ({ id: f.bestilling_id, manuskript: f.manuskript })), bestillinger };
+  }
+
+  /* Stopper Claude midt i det hele, må billederne ikke blive liggende. */
+  private async rydOpEfterForladte() {
+    const aktive = await this.lager.aktiveBestillinger(new Date(this.nu() - 30 * DOEGN));
+    for (const { id, status, opdateret } of aktive) {
+      if (status === "fejlet" || this.nu() - Date.parse(opdateret) <= GAAET_I_STAA) continue;
+      await this.lager.sletFotos(id);
+      await this.lager.opdaterBestilling(id, { status: "fejlet", trin: "Claude gik i stå. Prøv igen senere.", opdateret: this.tid() });
+    }
   }
 
   private async kraevPlads(type: "figur" | "film") {

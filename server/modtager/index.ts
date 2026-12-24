@@ -1,9 +1,10 @@
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { type Bestilling, type Figur, type Film, type Lager, Modtager, type NyBestilling, VINKLER } from "./modtager.ts";
 
 const SPAND = "legetoej", ET_DOEGN = 86_400;
 const TILLADTE_SIDER = ["https://simabild.github.io"];
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const hemmeligNoegle = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const db = createClient(Deno.env.get("SUPABASE_URL")!, hemmeligNoegle, { auth: { persistSession: false } });
 
 function kraev<T>({ data, error }: { data: T; error: unknown }): T {
   if (error) throw error;
